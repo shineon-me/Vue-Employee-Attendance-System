@@ -17,6 +17,7 @@
 | 打卡记录 | 查看个人打卡历史记录 | 高 |
 | 考勤统计 | 查看个人考勤统计（迟到、早退、缺勤等） | 中 |
 | 请假申请 | 提交请假申请 | 中 |
+| 补卡申请 | 申请补打卡（忘记打卡时使用） | 中 |
 | 个人信息 | 查看/修改个人信息 | 低 |
 
 #### 2.2 管理员端功能
@@ -28,6 +29,7 @@
 | 考勤管理 | 查看所有员工考勤记录、异常处理 | 高 |
 | 数据可视化 | 考勤数据统计图表展示 | 高 |
 | 请假审批 | 审批员工请假申请 | 中 |
+| 补卡审批 | 审批员工补卡申请 | 中 |
 | 系统设置 | 配置考勤规则、节假日设置 | 中 |
 
 ### 3. 非功能需求
@@ -35,6 +37,7 @@
 | 需求类型 | 描述 |
 | :--- | :--- |
 | 响应式设计 | 适配桌面端、平板、手机等不同设备 |
+| PC端适配 | 支持 1024px 及以上分辨率，优化大屏显示效果 |
 | 性能 | 页面加载时间 < 2s |
 | 安全性 | 用户密码加密存储、接口鉴权 |
 | 兼容性 | 支持 Chrome、Firefox、Safari 主流浏览器 |
@@ -82,6 +85,23 @@
 | status | string | 状态(pending/approved/rejected) |
 | createdAt | string | 创建时间 |
 
+#### 4.4 补卡申请表 (makeup)
+
+| 字段名 | 类型 | 说明 |
+| :--- | :--- | :--- |
+| id | number | 申请ID |
+| userId | number | 用户ID |
+| userName | string | 用户姓名 |
+| department | string | 部门 |
+| date | string | 补卡日期 |
+| type | string | 补卡类型(checkin/checkout) |
+| actualTime | string | 实际打卡时间 |
+| reason | string | 补卡原因 |
+| status | string | 状态(pending/approved/rejected) |
+| approvedBy | string | 审批人 |
+| approvedAt | string | 审批时间 |
+| createdAt | string | 创建时间 |
+
 ---
 
 ## 二、开发计划
@@ -105,24 +125,24 @@
 src/
 ├── assets/          # 静态资源
 │   └── styles/      # 全局样式
-├── components/      # 公共组件
-│   ├── Layout.vue   # 布局组件
-│   ├── Sidebar.vue  # 侧边栏
-│   ├── Header.vue   # 顶部导航
-│   └── ...
+│       └── global.scss
 ├── views/           # 页面视图
+│   ├── Login.vue    # 登录页面
 │   ├── employee/    # 员工端页面
-│   │   ├── Login.vue
+│   │   ├── Layout.vue
 │   │   ├── Dashboard.vue
 │   │   ├── CheckIn.vue
 │   │   ├── Records.vue
-│   │   └── LeaveApply.vue
+│   │   ├── LeaveApply.vue
+│   │   ├── MakeupCard.vue
+│   │   └── Profile.vue
 │   └── admin/       # 管理员端页面
-│       ├── Login.vue
+│       ├── Layout.vue
 │       ├── Dashboard.vue
 │       ├── EmployeeList.vue
 │       ├── AttendanceManage.vue
 │       ├── LeaveApproval.vue
+│       ├── MakeupApproval.vue
 │       └── SystemSetting.vue
 ├── stores/          # Pinia状态管理
 │   ├── user.js
@@ -132,10 +152,10 @@ src/
 ├── api/             # API接口
 │   ├── user.js
 │   ├── attendance.js
-│   └── leave.js
+│   ├── leave.js
+│   └── makeup.js
 ├── utils/           # 工具函数
-│   ├── request.js   # 请求封装
-│   └── auth.js      # 权限验证
+│   └── request.js   # 请求封装
 ├── mock/            # Mock数据
 │   └── index.js
 ├── App.vue
@@ -189,7 +209,47 @@ src/
 
 ---
 
-## 三、接口设计
+## 三、快速开始
+
+### 1. 安装依赖
+
+```bash
+npm install
+```
+
+### 2. 启动开发服务器
+
+```bash
+npm run dev
+```
+
+项目将在 `http://localhost:5173` 启动。
+
+### 3. 构建生产版本
+
+```bash
+npm run build
+```
+
+### 4. 预览生产版本
+
+```bash
+npm run preview
+```
+
+### 5. 测试账号
+
+| 角色 | 用户名 | 密码 |
+| :--- | :--- | :--- |
+| 管理员 | admin | admin123 |
+| 员工 | employee1 | 123456 |
+| 员工 | employee2 | 123456 |
+| 员工 | employee3 | 123456 |
+| 员工 | employee4 | 123456 |
+
+---
+
+## 四、接口设计
 
 ### 1. 用户接口
 
@@ -221,9 +281,18 @@ src/
 | 获取待审批列表 | GET | /api/leave/pending | 获取待审批列表(管理员) |
 | 审批请假 | PUT | /api/leave/:id/approve | 审批请假(管理员) |
 
+### 4. 补卡接口
+
+| 接口 | 方法 | 路径 | 说明 |
+| :--- | :--- | :--- | :--- |
+| 提交补卡申请 | POST | /api/makeup/apply | 提交补卡申请 |
+| 获取个人补卡记录 | GET | /api/makeup/my | 获取个人补卡记录 |
+| 获取待审批列表 | GET | /api/makeup/pending | 获取待审批列表(管理员) |
+| 审批补卡 | PUT | /api/makeup/:id/approve | 审批补卡(管理员) |
+
 ---
 
-## 四、安全考虑
+## 五、安全考虑
 
 1. **密码加密**：使用 bcrypt 对用户密码进行加密存储
 2. **JWT认证**：使用 JSON Web Token 进行接口鉴权
