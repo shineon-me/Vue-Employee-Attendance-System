@@ -1,0 +1,79 @@
+:root {
+  --primary-color: #409eff;
+  --success-color: #67c23a;
+  --warning-color: #e6a23c;
+  --danger-color: #f56c6c;
+  --info-color: #909399;
+  --text-primary: #303133;
+  --text-regular: #606266;
+  --text-secondary: #909399;
+  --text-placeholder: #c0c4cc;
+  --border-color: #dcdfe6;
+  --bg-color: #f5f7fa;
+  --bg-white: #ffffff;
+}
+
+.page-container {
+  min-height: 100vh;
+  background-color: var(--bg-color);
+}
+
+.el-card {
+  border-radius: 8px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+}
+
+.btn-primary {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+}
+
+.btn-success {
+  background-color: var(--success-color);
+  border-color: var(--success-color);
+}
+
+.btn-warning {
+  background-color: var(--warning-color);
+  border-color: var(--warning-color);
+}
+
+.btn-danger {
+  background-color: var(--danger-color);
+  border-color: var(--danger-color);
+}
+
+@media screen and (max-width: 768px) {
+  .el-card {
+    margin: 10px;
+    border-radius: 4px;
+  }
+  
+  .el-table {
+    font-size: 12px;
+  }
+  
+  .el-form-item__label {
+    font-size: 12px;
+    padding: 0 0 5px 0;
+  }
+  
+  .el-button {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .el-card {
+    margin: 5px;
+  }
+  
+  .el-table {
+    font-size: 11px;
+  }
+  
+  .el-form-item {
+    margin-bottom: 15px;
+  }
+}
